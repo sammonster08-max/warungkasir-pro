@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#166534">
+  <meta name="description" content="Aplikasi kasir offline untuk warung sembako.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>WarungKasir Pro</title>
+</head>
+<body>
+  <header class="topbar">
+    <div><strong>🛒 <span id="headerStoreName">WarungKasir Pro</span></strong><small id="today"></small></div>
+    <button class="ghost" id="backupBtn" type="button">Backup</button>
+  </header>
+  <nav class="tabs" aria-label="Navigasi utama">
+    <button class="tab active" data-page="home" type="button">Beranda</button>
+    <button class="tab" data-page="cashier" type="button">Kasir</button>
+    <button class="tab" data-page="products" type="button">Produk</button>
+    <button class="tab" data-page="reports" type="button">Laporan</button>
+    <button class="tab" data-page="more" type="button">Lainnya</button>
+  </nav>
+
+  <main>
+    <section id="home" class="page active">
+      <h1>Ringkasan Warung</h1>
+      <div class="stats">
+        <article><small>Penjualan hari ini</small><b id="salesToday">Rp0</b></article>
+        <article><small>Transaksi hari ini</small><b id="countToday">0</b></article>
+        <article><small>Perkiraan laba kotor</small><b id="profitToday">Rp0</b></article>
+        <article><small>Jumlah produk</small><b id="productCount">0</b></article>
+      </div>
+      <div class="panel"><h2>Stok menipis</h2><div id="lowStockList" class="muted">Belum ada produk.</div></div>
+      <button class="primary wide" data-goto="cashier" type="button">＋ Transaksi Baru</button>
+    </section>
+
+    <section id="cashier" class="page">
+      <h1>Kasir</h1>
+      <div class="panel">
+        <label for="productSearch">Cari produk</label>
+        <input id="productSearch" autocomplete="off" placeholder="Nama atau kode produk…">
+        <div id="productChoices" class="choices"></div>
+      </div>
+      <div class="panel">
+        <h2>Keranjang</h2>
+        <div id="cartList" class="muted">Belum ada barang.</div>
+        <div class="total-line"><span>Subtotal</span><strong id="cartSubtotal">Rp0</strong></div>
+        <label for="discount">Diskon transaksi (Rp)</label>
+        <input id="discount" type="number" min="0" step="1" value="0" inputmode="numeric">
+        <div class="total-line"><span>Total pembayaran</span><strong id="cartTotal">Rp0</strong></div>
+        <label for="paymentMethod">Metode pembayaran</label>
+        <select id="paymentMethod">
+          <option value="Tunai">Tunai</option><option value="Transfer">Transfer</option>
+          <option value="QRIS">QRIS</option><option value="Utang">Utang</option>
+        </select>
+        <label for="customerName">Nama pelanggan (opsional)</label>
+        <input id="customerName" placeholder="Nama pelanggan">
+        <div id="cashFields">
+          <label for="cashReceived">Uang diterima (Rp)</label>
+          <input id="cashReceived" type="number" min="0" step="1" inputmode="numeric" placeholder="Masukkan pembayaran">
+          <div class="total-line"><span>Kembalian</span><strong id="change">Rp0</strong></div>
+        </div>
+        <p id="paymentNote" class="muted hidden"></p>
+        <button id="completeSale" class="primary wide" type="button">Simpan Transaksi</button>
+      </div>
+    </section>
+
+    <section id="products" class="page">
+      <h1>Produk &amp; Stok</h1>
+      <div class="panel">
+        <h2 id="productFormTitle">Tambah Produk</h2>
+        <input id="pId" type="hidden">
+        <label for="pName">Nama barang</label><input id="pName" placeholder="Contoh: Beras Ramos 5 kg">
+        <label for="pCode">Kode barang / barcode</label><input id="pCode" placeholder="Opsional">
+        <div class="two">
+          <div><label for="pCategory">Kategori</label><input id="pCategory" placeholder="Sembako"></div>
+          <div><label for="pUnit">Satuan</label><select id="pUnit"><option>pcs</option><option>bungkus</option><option>kg</option><option>liter</option><option>dus</option><option>renteng</option></select></div>
+        </div>
+        <div class="two">
+          <div><label for="pBuy">Harga beli (Rp)</label><input id="pBuy" type="number" min="0" step="1" inputmode="numeric"></div>
+          <div><label for="pSell">Harga jual (Rp)</label><input id="pSell" type="number" min="0" step="1" inputmode="numeric"></div>
+        </div>
+        <div class="two">
+          <div><label for="pStock">Jumlah stok</label><input id="pStock" type="number" min="0" step="1" inputmode="numeric"></div>
+          <div><label for="pMin">Batas stok minimum</label><input id="pMin" type="number" min="0" step="1" value="3" inputmode="numeric"></div>
+        </div>
+        <button id="saveProduct" class="primary wide" type="button">Simpan Produk</button>
+        <button id="cancelEdit" class="secondary wide hidden" type="button">Batal Edit</button>
+      </div>
+      <div class="panel"><label for="manageSearch">Cari produk</label><input id="manageSearch" placeholder="Nama, kategori, atau kode…"><div id="productTable"></div></div>
+    </section>
+
+    <section id="reports" class="page">
+      <h1>Laporan &amp; Riwayat</h1>
+      <div class="panel">
+        <label for="reportPeriod">Periode laporan</label>
+        <select id="reportPeriod"><option value="day">Hari ini</option><option value="week">7 hari terakhir</option><option value="month">Bulan ini</option></select>
+        <div class="stats report-stats">
+          <article><small>Total omzet</small><b id="allSales">Rp0</b></article>
+          <article><small>Perkiraan laba kotor</small><b id="allProfit">Rp0</b></article>
+          <article><small>Jumlah transaksi</small><b id="allCount">0</b></article>
+          <article><small>Produk paling laris</small><b id="bestSeller">—</b></article>
+        </div>
+        <button id="exportCsv" class="secondary wide" type="button">Ekspor laporan CSV</button>
+      </div>
+      <div class="panel">
+        <h2>Riwayat transaksi</h2>
+        <label for="historySearch">Cari nomor transaksi atau tanggal</label>
+        <input id="historySearch" placeholder="Contoh: WK-2026 atau 13/12/2026">
+        <div id="salesHistory"></div>
+      </div>
+    </section>
+
+    <section id="more" class="page">
+      <h1>Lainnya</h1>
+      <div class="panel">
+        <h2>Profil Warung</h2>
+        <label for="storeName">Nama warung</label><input id="storeName" placeholder="Warung Sembako Saya">
+        <label for="storeAddress">Alamat</label><input id="storeAddress" placeholder="Alamat warung">
+        <label for="storePhone">Nomor telepon</label><input id="storePhone" type="tel" placeholder="Nomor telepon">
+        <label for="paperWidth">Ukuran kertas struk</label><select id="paperWidth"><option value="58">58 mm</option><option value="80">80 mm</option></select>
+        <label for="defaultMinStock">Batas stok minimum bawaan</label><input id="defaultMinStock" type="number" min="0" step="1" inputmode="numeric">
+        <button id="saveSettings" class="primary wide" type="button">Simpan Pengaturan</button>
+      </div>
+      <div class="panel">
+        <h2>Data &amp; keamanan</h2>
+        <p class="muted">Data utama tersimpan di browser/perangkat ini. Simpan cadangan secara berkala.</p>
+        <button id="restoreBtn" class="secondary wide" type="button">Pulihkan dari file backup JSON</button>
+        <input id="restoreFile" type="file" accept="application/json,.json" class="hidden">
+        <button id="clearBtn" class="danger wide" type="button">Hapus Semua Data</button>
+      </div>
+      <div class="panel">
+        <h2>Petunjuk</h2>
+        <p>Tambahkan produk terlebih dahulu, lalu pilih produk pada menu Kasir. Edit produk untuk memperbarui stok masuk.</p>
+        <p class="muted">Cetak struk menggunakan dialog cetak browser. Koneksi Bluetooth langsung belum tersedia.</p>
+        <p class="muted">Versi 1.0 • Offline-first</p>
+      </div>
+    </section>
+  </main>
+  <dialog id="saleDialog" class="sale-dialog">
+    <div class="dialog-head"><h2 id="dialogTitle">Detail transaksi</h2><button id="closeDialog" class="secondary" type="button">Tutup</button></div>
+    <div id="saleDetail"></div>
+    <button id="printSale" class="primary wide" type="button">Cetak struk</button>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="database.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
