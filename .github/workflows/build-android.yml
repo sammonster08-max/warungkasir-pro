@@ -1,0 +1,76 @@
+name: Build WarungKasir Pro APK
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools,platforms;android-37"
+      - name: Install dependencies
+        run: npm ci
+      - name: Prepare app assets
+        run: |
+          mkdir -p www
+          cp index.html style.css database.js app.js manifest.json service-worker.js icon-192.png icon-512.png www/
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Sync Android project
+        run: npm run android:sync
+      - name: Build debug APK
+        run: ./android/gradlew --no-daemon -p android assembleDebug
+      - name: Name APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk warungkasir-pro.apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: warungkasir-pro-apk
+          path: warungkasir-pro.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download APK
+        uses: actions/download-artifact@v4
+        with:
+          name: warungkasir-pro-apk
+      - name: Publish latest APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view android-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload android-latest warungkasir-pro.apk --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create android-latest warungkasir-pro.apk \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "WarungKasir Pro - APK terbaru" \
+              --notes "APK gratis untuk Android. Unduh warungkasir-pro.apk dan instal di HP."
+          fi

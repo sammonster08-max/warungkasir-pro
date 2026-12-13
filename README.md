@@ -24,17 +24,11 @@ Aplikasi kasir offline-first untuk warung sembako, dibuat dengan HTML, CSS, Java
 
 Alternatif untuk uji lokal: jalankan server web lokal dan akses dari `localhost`; membuka `index.html` sebagai `file://` tidak mendukung instalasi PWA/offline.
 
-## Mengemas APK dengan PWABuilder
+## Mengunduh APK Android gratis
 
-File PWA yang dibutuhkan (`manifest.json`, Service Worker, ikon 192/512, halaman HTTPS) sudah disiapkan. GitHub Actions di `.github/workflows/deploy-pages.yml` menerbitkan situs statis ke GitHub Pages agar memiliki URL HTTPS untuk PWABuilder.
+Setiap push ke branch `main` membangun APK Android gratis melalui GitHub Actions dan menerbitkan versi terbaru di [GitHub Releases](https://github.com/sammonster08-max/warungkasir-pro/releases/tag/android-latest). Buka tautan tersebut dari HP Android, unduh `warungkasir-pro.apk`, lalu buka file untuk memasangnya. Jika diminta, izinkan instalasi aplikasi dari browser atau aplikasi berkas yang digunakan.
 
-1. Terbitkan aplikasi mengikuti langkah di atas dan salin URL HTTPS-nya.
-2. Buka [PWABuilder](https://www.pwabuilder.com/), masukkan URL, lalu jalankan pemeriksaan.
-3. Pilih **Package for stores → Android** dan ikuti isian/petunjuk PWABuilder untuk menghasilkan APK/AAB.
-4. Simpan file signing key/keystore dengan aman dan buat cadangan. Jangan commit keystore atau password-nya ke repository; signing key yang sama diperlukan untuk pembaruan aplikasi.
-5. Uji APK pada perangkat sasaran. Proyek ini belum menghasilkan atau menguji APK di perangkat nyata.
-
-PWABuilder membuat paket Android berdasarkan URL aplikasi, jadi file APK tidak dapat dibuat sebelum URL GitHub Pages tersedia. Untuk pengalaman Trusted Web Activity layar penuh, verifikasi Digital Asset Links mungkin memerlukan file `/.well-known/assetlinks.json` dengan package name dan SHA-256 fingerprint sertifikat signing yang dipakai. Nilai tersebut harus diambil dari paket/keystore aktual; jangan menerbitkan file contoh dengan placeholder atau memakai fingerprint yang keliru.
+APK ini dibangun sebagai aplikasi Android lokal dan menyimpan data di perangkat, sama seperti versi PWA. Build otomatis menggunakan tanda tangan debug tanpa biaya atau keystore rahasia. Karena kunci debug CI dapat berubah antar-build, versi baru mungkin mengharuskan aplikasi lama dihapus sebelum memasang pembaruan; ekspor backup JSON terlebih dahulu agar data tidak hilang. Aplikasi belum diuji pada perangkat Android fisik.
 
 ## Data, transaksi, dan waktu
 
