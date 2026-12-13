@@ -43,7 +43,7 @@ APK ini dibangun sebagai aplikasi Android lokal dan menyimpan data di perangkat,
 
 Pilih lebar 58 mm atau 80 mm pada menu **Lainnya**, lalu gunakan **Cetak struk** dari riwayat atau rincian transaksi. Aplikasi membuka dialog cetak browser dengan format kertas yang dipilih. Pada Android, pilih printer/layanan cetak yang tersedia.
 
-Koneksi Bluetooth langsung belum diimplementasikan atau diuji. Tombol **Bagikan ke aplikasi cetak** menyediakan teks struk melalui Web Share atau unduhan teks. Pada Android, pilih RawBT atau layanan pencetak lain yang mendukung teks sebagai penerima. Kompatibilitas aktual bergantung pada HP, browser, layanan cetak, dan printer; aplikasi ini tidak menjanjikan koneksi Bluetooth langsung.
+Koneksi Bluetooth langsung belum diimplementasikan atau diuji. Tombol **Bagikan via WhatsApp** membuka menu berbagi Android jika tersedia sehingga WhatsApp dapat dipilih; jika tidak, aplikasi membuka WhatsApp melalui tautan berbagi dengan teks struk yang sudah terisi. Kompatibilitas cetak tetap bergantung pada HP, browser, layanan cetak, dan printer; aplikasi ini tidak menjanjikan koneksi Bluetooth langsung.
 
 ## Pemakaian harian
 
