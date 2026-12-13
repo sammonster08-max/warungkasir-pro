@@ -6,6 +6,8 @@ Aplikasi kasir offline-first untuk warung sembako, dibuat dengan HTML, CSS, Java
 
 - Dashboard penjualan, transaksi, perkiraan laba kotor, jumlah produk, dan stok menipis.
 - Pengelolaan produk, kode/barcode, kategori, harga beli/jual, stok, satuan, dan batas stok.
+- Pencarian kode/barcode dan penambahan cepat dengan Enter pada menu Kasir.
+- Tombol instal PWA yang muncul ketika Chrome atau browser Android mendukung pemasangan aplikasi.
 - Kasir dengan keranjang, diskon transaksi, metode tunai/transfer/QRIS/utang, serta hitung kembalian.
 - Riwayat transaksi, detail, pencarian tanggal/nomor transaksi, dan cetak ulang.
 - Laporan hari ini, 7 hari terakhir, bulan ini, estimasi laba, produk terlaris, dan ekspor CSV.
@@ -47,7 +49,7 @@ PWABuilder membuat paket Android berdasarkan URL aplikasi, jadi file APK tidak d
 
 Pilih lebar 58 mm atau 80 mm pada menu **Lainnya**, lalu gunakan **Cetak struk** dari riwayat atau rincian transaksi. Aplikasi membuka dialog cetak browser dengan format kertas yang dipilih. Pada Android, pilih printer/layanan cetak yang tersedia.
 
-Koneksi Bluetooth langsung belum diimplementasikan atau diuji. Jika printer Bluetooth tidak tersedia di dialog cetak Android, gunakan aplikasi/layanan cetak Android seperti RawBT yang kompatibel dan ikuti petunjuk produsennya. Kompatibilitas aktual bergantung pada HP, browser, layanan cetak, dan printer; aplikasi ini tidak menjanjikan koneksi Bluetooth langsung.
+Koneksi Bluetooth langsung belum diimplementasikan atau diuji. Tombol **Bagikan ke aplikasi cetak** menyediakan teks struk melalui Web Share atau unduhan teks. Pada Android, pilih RawBT atau layanan pencetak lain yang mendukung teks sebagai penerima. Kompatibilitas aktual bergantung pada HP, browser, layanan cetak, dan printer; aplikasi ini tidak menjanjikan koneksi Bluetooth langsung.
 
 ## Pemakaian harian
 

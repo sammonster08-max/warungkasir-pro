@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "warungkasir-pro-v1";
+const CACHE_NAME = "warungkasir-pro-v3";
 const APP_SHELL = [
   "./",
   "./index.html",

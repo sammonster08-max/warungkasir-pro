@@ -17,14 +17,17 @@
 <body>
   <header class="topbar">
     <div><strong>🛒 <span id="headerStoreName">WarungKasir Pro</span></strong><small id="today"></small></div>
-    <button class="ghost" id="backupBtn" type="button">Backup</button>
+    <div class="top-actions">
+      <button class="ghost hidden" id="installApp" type="button">Instal</button>
+      <button class="ghost" id="backupBtn" type="button">Backup</button>
+    </div>
   </header>
   <nav class="tabs" aria-label="Navigasi utama">
-    <button class="tab active" data-page="home" type="button">Beranda</button>
-    <button class="tab" data-page="cashier" type="button">Kasir</button>
-    <button class="tab" data-page="products" type="button">Produk</button>
-    <button class="tab" data-page="reports" type="button">Laporan</button>
-    <button class="tab" data-page="more" type="button">Lainnya</button>
+    <button class="tab active" data-page="home" type="button"><span aria-hidden="true">⌂</span>Beranda</button>
+    <button class="tab" data-page="cashier" type="button"><span aria-hidden="true">▣</span>Kasir</button>
+    <button class="tab" data-page="products" type="button"><span aria-hidden="true">▤</span>Produk</button>
+    <button class="tab" data-page="reports" type="button"><span aria-hidden="true">▥</span>Laporan</button>
+    <button class="tab" data-page="more" type="button"><span aria-hidden="true">☰</span>Lainnya</button>
   </nav>
 
   <main>
@@ -147,6 +150,7 @@
     <div class="dialog-head"><h2 id="dialogTitle">Detail transaksi</h2><button id="closeDialog" class="secondary" type="button">Tutup</button></div>
     <div id="saleDetail"></div>
     <button id="printSale" class="primary wide" type="button">Cetak struk</button>
+    <button id="shareSale" class="secondary wide" type="button">Bagikan ke aplikasi cetak</button>
   </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="database.js"></script>

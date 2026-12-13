@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
-  const state = { products: [], sales: [], settings: {}, cart: new Map(), activeSale: null, toastTimer: null };
+  const state = { products: [], sales: [], settings: {}, cart: new Map(), activeSale: null, toastTimer: null, installPrompt: null };
   const DEFAULT_SETTINGS = { storeName: "WarungKasir Pro", storeAddress: "", storePhone: "", paperWidth: "58", defaultMinStock: 3 };
   const formatter = new Intl.NumberFormat("id-ID");
   const rupiah = value => `Rp${formatter.format(Math.round(Number(value) || 0))}`;
@@ -311,6 +311,43 @@
     printWindow.document.close();
   }
 
+  function receiptText(sale) {
+    const width = getSetting("paperWidth", DEFAULT_SETTINGS.paperWidth) === "80" ? 48 : 32;
+    const center = value => value.length >= width ? value : " ".repeat(Math.floor((width - value.length) / 2)) + value;
+    const line = "-".repeat(width);
+    const money = value => `Rp${formatter.format(Math.round(Number(value) || 0))}`;
+    const rows = [
+      center(getSetting("storeName", DEFAULT_SETTINGS.storeName)),
+      center(getSetting("storeAddress", "")),
+      center(getSetting("storePhone", "")),
+      line,
+      `No: ${sale.number}`,
+      `${formatDateTime(new Date(sale.createdAt))} WIB`,
+      sale.customerName ? `Pelanggan: ${sale.customerName}` : "",
+      line
+    ];
+    sale.items.forEach(item => {
+      rows.push(item.name);
+      rows.push(`${item.quantity} ${item.unit} x ${money(item.price)}${" ".repeat(Math.max(1, width - `${item.quantity} ${item.unit} x ${money(item.price)}${money(item.subtotal)}`.length))}${money(item.subtotal)}`);
+    });
+    rows.push(line, `Subtotal${" ".repeat(Math.max(1, width - `Subtotal${money(sale.subtotal)}`.length))}${money(sale.subtotal)}`, `Diskon${" ".repeat(Math.max(1, width - `Diskon${money(sale.discount)}`.length))}${money(sale.discount)}`, `TOTAL${" ".repeat(Math.max(1, width - `TOTAL${money(sale.total)}`.length))}${money(sale.total)}`, `Metode: ${sale.paymentMethod}`, `Diterima${" ".repeat(Math.max(1, width - `Diterima${money(sale.amountReceived)}`.length))}${money(sale.amountReceived)}`, `Kembalian${" ".repeat(Math.max(1, width - `Kembalian${money(sale.change)}`.length))}${money(sale.change)}`, "", center("Terima kasih"), center("telah berbelanja"), "", "");
+    return rows.filter(Boolean).join("\n");
+  }
+
+  async function shareSale(sale) {
+    const text = receiptText(sale);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `Struk ${sale.number}`, text });
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
+    }
+    downloadFile(`struk-${sale.number}.txt`, text, "text/plain;charset=utf-8");
+    toast("Struk disimpan sebagai teks. Pilih aplikasi pencetak melalui bagikan file atau RawBT.");
+  }
+
   function downloadFile(filename, content, mime) {
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
@@ -334,7 +371,10 @@
       throw new Error("Struktur file backup tidak dikenali.");
     }
     for (const product of data.products) {
-      if (!product.id || !product.name || !Number.isFinite(product.stock) || product.stock < 0) throw new Error("Data produk pada backup tidak valid.");
+      if (!product.id || !product.name || !Number.isFinite(Number(product.stock)) || Number(product.stock) < 0
+        || !Number.isFinite(Number(product.buyPrice)) || !Number.isFinite(Number(product.sellPrice))) {
+        throw new Error("Data produk pada backup tidak valid.");
+      }
     }
     for (const sale of data.sales) {
       if (!sale.id || !sale.number || !sale.createdAt || !Array.isArray(sale.items) || !Number.isFinite(sale.total)) throw new Error("Data transaksi pada backup tidak valid.");
@@ -392,6 +432,18 @@
     document.querySelectorAll(".tab").forEach(button => button.addEventListener("click", () => showPage(button.dataset.page)));
     document.querySelectorAll("[data-goto]").forEach(button => button.addEventListener("click", () => showPage(button.dataset.goto)));
     $("productSearch").addEventListener("input", renderChoices);
+    $("productSearch").addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+      const code = $("productSearch").value.trim().toLocaleLowerCase("id");
+      if (!code) return;
+      const exact = state.products.find(product => String(product.code || "").toLocaleLowerCase("id") === code);
+      if (exact) {
+        event.preventDefault();
+        addToCart(exact.id);
+        $("productSearch").value = "";
+        renderChoices();
+      }
+    });
     $("manageSearch").addEventListener("input", renderProducts);
     $("historySearch").addEventListener("input", renderReports);
     $("reportPeriod").addEventListener("change", renderReports);
@@ -423,6 +475,26 @@
     $("closeDialog").addEventListener("click", () => $("saleDialog").close());
     $("saleDialog").addEventListener("click", event => { if (event.target === $("saleDialog")) $("saleDialog").close(); });
     $("printSale").addEventListener("click", () => { if (state.activeSale) printSale(state.activeSale); });
+    $("shareSale").addEventListener("click", () => {
+      if (state.activeSale) shareSale(state.activeSale).catch(error => toast(error.message));
+    });
+    $("installApp").addEventListener("click", async () => {
+      if (!state.installPrompt) return;
+      state.installPrompt.prompt();
+      await state.installPrompt.userChoice;
+      state.installPrompt = null;
+      $("installApp").classList.add("hidden");
+    });
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      state.installPrompt = event;
+      $("installApp").classList.remove("hidden");
+    });
+    window.addEventListener("appinstalled", () => {
+      state.installPrompt = null;
+      $("installApp").classList.add("hidden");
+      toast("WarungKasir Pro berhasil dipasang.");
+    });
     document.body.addEventListener("click", async event => {
       const target = event.target.closest("button");
       if (!target) return;

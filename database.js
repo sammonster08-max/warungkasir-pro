@@ -72,30 +72,54 @@
   }
 
   async function saveSale(sale) {
+    if (!sale || !sale.id || !sale.number || !sale.createdAt
+      || !Number.isFinite(Number(sale.total)) || !Number.isFinite(Number(sale.subtotal))
+      || !Array.isArray(sale.items)) {
+      throw new Error("Data transaksi tidak valid.");
+    }
+    const quantities = new Map();
+    for (const line of sale.items) {
+      if (!line.productId || !Number.isInteger(line.quantity) || line.quantity < 1) {
+        throw new Error("Data barang pada transaksi tidak valid.");
+      }
+      quantities.set(line.productId, (quantities.get(line.productId) || 0) + line.quantity);
+    }
+    if (!quantities.size) throw new Error("Transaksi harus memiliki barang.");
+
     const db = await openDatabase();
     const tx = db.transaction(["products", "sales"], "readwrite");
     const products = tx.objectStore("products");
     const sales = tx.objectStore("sales");
+    const done = transactionDone(tx);
     let validationError = null;
-    for (const line of sale.items) {
-      const product = await requestResult(products.get(line.productId));
-      if (!product) {
-        validationError = `Produk "${line.name}" sudah tidak tersedia.`;
-        break;
-      }
-      if (product.stock < line.quantity) {
-        validationError = `Stok ${product.name} tersisa ${product.stock} ${product.unit}.`;
-        break;
-      }
-      products.put({ ...product, stock: product.stock - line.quantity });
+    let completed = 0;
+    const entries = [...quantities.entries()];
+    for (const [productId, quantity] of entries) {
+      const request = products.get(productId);
+      request.onsuccess = () => {
+        if (validationError) return;
+        const product = request.result;
+        if (!product) {
+          validationError = "Salah satu produk sudah tidak tersedia.";
+          tx.abort();
+          return;
+        }
+        if (product.stock < quantity) {
+          validationError = `Stok ${product.name} tersisa ${product.stock} ${product.unit}.`;
+          tx.abort();
+          return;
+        }
+        products.put({ ...product, stock: product.stock - quantity });
+        completed += 1;
+        if (completed === entries.length) sales.add(sale);
+      };
     }
-    if (validationError) {
-      tx.abort();
-      try { await transactionDone(tx); } catch { /* The validation error is reported below. */ }
-      throw new Error(validationError);
+    try {
+      await done;
+    } catch (error) {
+      if (validationError) throw new Error(validationError);
+      throw error;
     }
-    sales.add(sale);
-    await transactionDone(tx);
     return sale;
   }
 
