@@ -299,7 +299,7 @@
       .totals{margin-top:5px}.grand{font-weight:bold;font-size:14px}.footer{text-align:center;margin-top:12px}
       @media screen{body{max-width:${width};margin:12px auto;padding:8px}}
     </style></head><body><h1>${store}</h1>${address ? `<p>${address}</p>` : ""}${phone ? `<p>${phone}</p>` : ""}
-      <div class="meta">No: ${escapeHtml(sale.number)}<br>${escapeHtml(formatDateTime(new Date(sale.createdAt)))} WIB<br>Kasir: —</div>${itemMarkup}
+      <div class="meta">No: ${escapeHtml(sale.number)}<br>${escapeHtml(formatDateTime(new Date(sale.createdAt)))} WIB${sale.customerName ? `<br>Pelanggan: ${escapeHtml(sale.customerName)}` : ""}<br>Kasir: —</div>${itemMarkup}
       <div class="totals"><div class="row"><span>Subtotal</span><span>${rupiah(sale.subtotal)}</span></div><div class="row"><span>Diskon</span><span>− ${rupiah(sale.discount)}</span></div>
       <div class="row grand"><span>TOTAL</span><span>${rupiah(sale.total)}</span></div><div class="row"><span>Metode</span><span>${escapeHtml(sale.paymentMethod)}</span></div>
       <div class="row"><span>Diterima</span><span>${rupiah(sale.amountReceived)}</span></div><div class="row"><span>Kembalian</span><span>${rupiah(sale.change)}</span></div></div>
@@ -344,8 +344,7 @@
         if (error.name === "AbortError") return;
       }
     }
-    downloadFile(`struk-${sale.number}.txt`, text, "text/plain;charset=utf-8");
-    toast("Struk disimpan sebagai teks. Pilih aplikasi pencetak melalui bagikan file atau RawBT.");
+    window.location.assign(`https://wa.me/?text=${encodeURIComponent(text)}`);
   }
 
   function downloadFile(filename, content, mime) {
